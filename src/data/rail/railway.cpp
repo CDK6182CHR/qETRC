@@ -84,6 +84,7 @@ void Railway::fromJson(const QJsonObject& obj)
 	_stations.clear();
 	_rulers.clear();
 	_forbids.clear();
+	_annotations.clear();
 
 	_name = obj.value("name").toString();
 	_notes.fromJson(obj.value("notes").toObject());
@@ -103,6 +104,13 @@ void Railway::fromJson(const QJsonObject& obj)
     addForbid(objfor);
     const QJsonObject& objfor2=obj.value("forbid2").toObject();
     addForbid(objfor2);
+
+    const QJsonArray& arannotations = obj.value("annotations").toArray();
+    for (const auto& t : arannotations) {
+        RailAnnotation annotation;
+        annotation.fromJson(t.toObject());
+        _annotations.append(annotation);
+    }
 
 	_ordinate = rulerByName(obj.value("ordinate").toString());
 	calStationYCoeff();
@@ -133,6 +141,14 @@ QJsonObject Railway::toJson() const
     }
     if(_forbids.size()>=2){
         obj.insert("forbid2",_forbids[1]->toJson());
+    }
+
+    if (!_annotations.isEmpty()) {
+        QJsonArray arannotations;
+        for (const auto& t : _annotations) {
+            arannotations.append(t.toJson());
+        }
+        obj.insert("annotations", arannotations);
     }
 
 	//排图标尺 新版

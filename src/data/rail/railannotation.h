@@ -4,6 +4,7 @@
 #include <QFont>
 #include <QBrush>
 #include <QPen>
+#include <QJsonObject>
 
 enum class AnnotationType {
 	Rect,
@@ -34,4 +35,8 @@ class RailAnnotation {
 	QFont m_text_font;
 	QPen m_text_pen;
 	QBrush m_text_brush;
+
+public:
+	void fromJson(const QJsonObject& obj);
+	QJsonObject toJson() const;
 };
