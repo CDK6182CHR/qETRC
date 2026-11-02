@@ -17,7 +17,7 @@
 #include "railstation.h"
 #include "railinterval.h"
 #include "railinfonote.h"
-
+#include "railannotation.h"
 
 
 class Ruler;
@@ -42,6 +42,7 @@ class Railway:
      */
     QList<std::shared_ptr<Ruler>> _rulers;
     QList<std::shared_ptr<Forbid>> _forbids;
+	QList<RailAnnotation> _annotations;
 
     /**
      * 2025.08.07: Start milestone, meaning that all mileage values should SUBTRACT this value.
