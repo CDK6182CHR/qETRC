@@ -26,6 +26,7 @@ class Routing;
 class DragTimeInfoWidget;
 class PaintStationPointItem;
 class PaintStationInfoWidget;
+class AnnotationItem;
 namespace qeutil {
     class QEBalloonTip;
 }
@@ -70,6 +71,13 @@ class DiagramWidget : public QGraphicsView
     //显示当前车次的Item
     QGraphicsSimpleTextItem* nowItem;
     QGraphicsRectItem* weakItem = nullptr;
+
+    /**
+     * Pointers to the annotation items in the scene. The scene owns the items;
+     * this list is cleared before scene()->clear().
+     */
+    QList<AnnotationItem*> annotationItems;
+
     qeutil::QEBalloonTip* posTip = nullptr;
 
     bool updating = false;
@@ -292,6 +300,11 @@ private:
      * 铺画时，直接重新画所有标尺
      */
     void showAllForbids();
+
+    /**
+     * 绘制所有线路的标注。
+     */
+    void showAnnotations();
 
     /**
      * @brief pyETRC.GraphicsWidget.show_forbid()  绘制指定方向的指定天窗

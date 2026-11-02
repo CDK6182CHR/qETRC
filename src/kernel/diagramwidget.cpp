@@ -1,5 +1,7 @@
 ﻿#include "diagramwidget.h"
+#include "annotationitem.h"
 #include "data/diagram/trainadapter.h"
+#include "data/rail/railway.h"
 #include "data/rail/ruler.h"
 #include "data/train/routing.h"
 #include "trainitem.h"
@@ -62,6 +64,7 @@ DiagramWidget::~DiagramWidget() noexcept
     //把这个放前面，是为了避免在TrainItem集体析构时，再次触发删除LabelInfo，引发异常
     //通过这里大量析构Item，通常是运行图数据发生不可控的剧烈变化，
     //此时TrainItem对数据的引用通常已经进入很危险的状态，应避免使用
+    annotationItems.clear();
     _page->clearGraphics();
     scene()->clear();   //据说这样快一些？
 }
@@ -138,6 +141,7 @@ void DiagramWidget::paintGraph()
     }
 
     showAllForbids();
+    showAnnotations();
     
     connect(verticalScrollBar(), SIGNAL(valueChanged(int)),
         this, SLOT(updateTimeAxis()));
@@ -162,6 +166,7 @@ void DiagramWidget::clearGraph()
         _dragInfoWidget = nullptr;
         _dragInfoProxy = nullptr;
     }
+    annotationItems.clear();
     _page->clearGraphics();
     scene()->clear();
 }
@@ -1686,6 +1691,21 @@ void DiagramWidget::showAllForbids()
         for (auto f : p->forbids()) {
             showForbid(f, Direction::Down, i);
             showForbid(f, Direction::Up, i);
+        }
+    }
+}
+
+void DiagramWidget::showAnnotations()
+{
+    const int period_hours = _diagram.options().period_hours;
+    for (int i = 0; i < _page->railwayCount(); i++) {
+        const auto& railway = _page->railwayAt(i);
+        const double start_y = _page->startYs().at(i);
+        for (const auto& annotation : railway->annotations()) {
+            auto* item = new AnnotationItem(annotation, *railway, config(),
+                start_y, period_hours);
+            scene()->addItem(item);
+            annotationItems.append(item);
         }
     }
 }

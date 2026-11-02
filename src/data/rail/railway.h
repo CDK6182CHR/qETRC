@@ -494,6 +494,9 @@ public:
     inline const auto& rulers()const { return _rulers; }
     inline const auto& forbids()const { return _forbids; }
 
+    inline const QList<RailAnnotation>& annotations()const { return _annotations; }
+    inline QList<RailAnnotation>& annotations() { return _annotations; }
+
     /**
      * 返回第一个天窗对象；
      * 如果不存在，创建然后返回
